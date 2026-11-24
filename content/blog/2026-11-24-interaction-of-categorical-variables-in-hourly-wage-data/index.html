@@ -1,0 +1,201 @@
+---
+title: Interaction of Categorical Variables in Hourly Wage Data
+author: Jose M Sallan
+date: '2026-11-24'
+slug: interaction-of-categorical-variables-in-hourly-wage-data
+categories:
+  - R
+  - statistics
+  - data analysis
+tags:
+  - linear regression
+  - exploratory data analysis
+meta_img: images/image.png
+description: Description for the page
+---
+
+<link href="{{< blogdown/postref >}}index_files/huxtable/huxtable.css" rel="stylesheet" />
+
+
+<p>In this post, I use a subset of variables of the <code>wage1</code> dataset from the <code>wooldridge</code> package to examine the interaction of categorical variables. More specifically, I will examine how hourly wages vary with gender, marital status and education. First, I will use the tools of the <code>tidyverse</code> for exploratory data analysis. Then, I examine these relationships using linear regression models and present the results with Jacob Long<code>s</code>jtools<code>and</code>interactions` packages.</p>
+<pre class="r"><code>library(tidyverse)
+library(wooldridge)
+library(jtools)
+library(interactions)</code></pre>
+<p>Let’s start by defining our dataset. The variables I will retain from <code>wage1</code> are:</p>
+<ul>
+<li><code>wage</code>: average hourly wages.</li>
+<li><code>educ</code>: years of education.</li>
+<li><code>female</code>equals 1 if the respondent is female and 0 otherwise.</li>
+<li><code>married</code> equals 1 if the respondent is married and 0 otherwise.</li>
+</ul>
+<pre class="r"><code>wages &lt;- as_tibble(wage1) |&gt;
+  mutate(gender = fct_recode(factor(female), &quot;man&quot; = &quot;0&quot;, &quot;woman&quot; = &quot;1&quot;),
+         marital = fct_recode(factor(married), &quot;unmarried&quot; = &quot;0&quot;, &quot;married&quot; = &quot;1&quot;)) |&gt;
+  select(wage, gender, marital, educ)</code></pre>
+<p>I recode <code>female</code> and <code>married</code> as factors named <code>gender</code> and <code>marital</code>, with descriptive labels for their levels.</p>
+<div id="exploratory-data-analysis" class="section level2">
+<h2>Exploratory Data Analysis</h2>
+<p>Whenever we perform an exploratory data analysis, it is a good idea to start examining the distribution of the dependent variable, in this case <code>wage</code>.</p>
+<pre class="r"><code>ggplot(wages, aes(wage)) +
+  geom_histogram(bins = 20) +
+  theme_minimal()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
+<p>The histogram shows that this variable has a <strong>right skewed</strong> distribution: the number of people with high salaries is larger than expected if wages followed a normal distribution. This happens frequently when we examine salaries, and the usual way of tackling this is picking the logarithm of hourly wages <code>wage</code>. We can observe the results of this transformation without transforming the variable:</p>
+<pre class="r"><code>ggplot(wages, aes(wage)) +
+  geom_histogram(bins = 20) +
+  scale_x_log10() +
+  theme_minimal()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
+<p>The distribution of the logarithmic transformation is more similar to a normal distribution.</p>
+<p>Let’s start examining the effect of <code>educ</code> on <code>wage</code> with a <strong>scatter plot</strong>, maintaining the logarithmic scale. I have also added a linear trend line.</p>
+<pre class="r"><code>ggplot(wages, aes(educ, wage)) +
+  geom_point() +
+  scale_y_log10() +
+  geom_smooth(method = &quot;lm&quot;) +
+  theme_minimal()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
+<p>The relationship between years of education and log hourly wages appears roughly linear, with a few outliers at intermediate education levels.</p>
+<p><code>gender</code> and <code>marital</code> are categorical variables, so we can use boxplots to compare the distribution of the log of <code>wage</code> across groups. One question worth examining is whether the association between marital status and hourly wages differs between men and women. To examine this, I will observe the relationship between <code>marital</code> and <code>wage</code> separatedly for each value of <code>gender</code>, using a faceted plot. I keep using <code>scale_y_log10()</code> to account for the log transformation.</p>
+<pre class="r"><code>ggplot(wages, aes(marital, wage)) +
+  geom_boxplot() +
+  scale_y_log10() +
+  facet_grid( ~ gender) +
+  theme_minimal()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-6-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
+<p>Median hourly wages are higher for men than for women in both marital-status groups. The gap is wider among married respondents.</p>
+</div>
+<div id="linear-models" class="section level2">
+<h2>Linear Models</h2>
+<p>The exploratory analysis suggests that the gender wage gap may vary by marital status. I examine this possibility by including an interaction between <code>gender</code> and <code>marital</code>. I will adopt a hierarchical regression approach defining three models. The three models have the log of wage as dependent variable, so I will create the transformed <code>l_wage</code> variable, now using the natural logarithm.</p>
+<pre class="r"><code>wages &lt;- wages |&gt;
+  mutate(l_wage = log(wage))</code></pre>
+<p>Let’s define each of the models:</p>
+<ul>
+<li><code>mod01</code> with <code>educ</code> as independent variable.</li>
+<li><code>mod02</code> with <code>educ</code>, <code>marital</code> and <code>gender</code>.</li>
+<li><code>mod03</code> with <code>educ</code>, <code>marital</code>, <code>gender</code> and the interaction term <code>marital:gender</code>.</li>
+</ul>
+<pre class="r"><code>mod01 &lt;- lm(l_wage ~ educ, wages)
+mod02 &lt;- lm(l_wage ~ educ + marital + gender, wages)
+mod03 &lt;- lm(l_wage ~ marital*gender + educ, wages)</code></pre>
+<p>With this scheme, we accomplish two things:</p>
+<ul>
+<li>Control for the <code>educ</code> variable.</li>
+<li>Control for the categorical variables when introducing the interaction effect.</li>
+</ul>
+<p>We will observe a significant interaction if:</p>
+<ul>
+<li><code>mod03</code> is more significant than <code>mod02</code>.</li>
+<li>the regression coefficient of the interaction term in <code>mod03</code> is significant.</li>
+</ul>
+<p>Let’s examine the results of the three models with <code>jtools::export_summs()</code>.</p>
+<pre class="r"><code>export_summs(mod01, mod02, mod03, 
+             model.names = c(&quot;Model 1&quot;, &quot;Model 2&quot;, &quot;Model 3&quot;))</code></pre>
+<table class="huxtable" data-quarto-disable-processing="true"  style="margin-left: auto; margin-right: auto;   break-inside: avoid; page-break-inside: avoid;">
+<col><col><col><col><thead>
+<tr>
+<th class="huxtable-cell huxtable-header" style="text-align: center;  border-style: solid solid solid solid; border-width: 0.8pt 0pt 0pt 0pt;      font-weight: normal;"></th><th class="huxtable-cell huxtable-header" style="text-align: center;  border-style: solid solid solid solid; border-width: 0.8pt 0pt 0.4pt 0pt;      font-weight: normal;">Model 1</th><th class="huxtable-cell huxtable-header" style="text-align: center;  border-style: solid solid solid solid; border-width: 0.8pt 0pt 0.4pt 0pt;      font-weight: normal;">Model 2</th><th class="huxtable-cell huxtable-header" style="text-align: center;  border-style: solid solid solid solid; border-width: 0.8pt 0pt 0.4pt 0pt;      font-weight: normal;">Model 3</th></tr>
+</thead>
+<tbody>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;">(Intercept)</th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0.4pt 0pt 0pt 0pt;">0.58 ***</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0.4pt 0pt 0pt 0pt;">0.71 ***</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0.4pt 0pt 0pt 0pt;">0.58 ***</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;"></th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.10)&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.09)&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.10)&nbsp;&nbsp;&nbsp;</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;">educ</th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">0.08 ***</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">0.08 ***</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">0.07 ***</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;"></th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.01)&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.01)&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.01)&nbsp;&nbsp;&nbsp;</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;">maritalmarried</th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">0.21 ***</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">0.40 ***</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;"></th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.04)&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.06)&nbsp;&nbsp;&nbsp;</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;">genderwoman</th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">-0.33 ***</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">-0.10&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;"></th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.04)&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">(0.06)&nbsp;&nbsp;&nbsp;</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;">maritalmarried:genderwoman</th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;">-0.37 ***</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;"></th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0.4pt 0pt;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0.4pt 0pt;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0.4pt 0pt;">(0.08)&nbsp;&nbsp;&nbsp;</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;      font-weight: normal;">N</th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0.4pt 0pt 0pt 0pt;">526&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0.4pt 0pt 0pt 0pt;">526&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0.4pt 0pt 0pt 0pt;">526&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>
+<tr>
+<th class="huxtable-cell huxtable-header" style="border-style: solid solid solid solid; border-width: 0pt 0pt 0.8pt 0pt;      font-weight: normal;">R2</th><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0.8pt 0pt;">0.19&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0.8pt 0pt;">0.34&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="huxtable-cell" style="text-align: right;  border-style: solid solid solid solid; border-width: 0pt 0pt 0.8pt 0pt;">0.36&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>
+</tbody>
+<tfoot class="huxtable-notes">
+<tr><td class="huxtable-cell huxtable-note" colspan="4">*** p &lt; 0.001; ** p &lt; 0.01; * p &lt; 0.05.</td></tr>
+</tfoot>
+</table>
+
+<p>In the three models, <code>educ</code> has a positive and significant coefficient. This confirms the positive relationship found in the exploratory data analysis. The regression coefficient of the <code>marital</code> variable is significant in both models. The sign of the coefficient indicates that wages are higher for married individuals. The <code>gender</code> variable has a significant, negative coefficient in Model 2, accounting for the gender gap between men and women. This gap persists after controlling by education level. Finally, the significant coefficient of the interaction term in model 3 confirms that this gender gap is different for married and non-married individuals.</p>
+<pre class="r"><code>cat_plot(mod03, pred = gender, modx = marital, plot.points = TRUE)</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-10-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
+<p>Here we are observing a similar pattern than with the boxplot, but with a different approach. While in the boxplots are presented the interquartilar ranges, the model plot presents log hourly wages and their 95% confidence intervals, with ’ educ’ held at its sample mean. Among women, the estimated wage difference by marital status is small and statistically inconclusive.</p>
+<p>We can also generate the plot with the predictor and moderator swapped:</p>
+<pre class="r"><code>cat_plot(mod03, pred = marital, modx = gender, plot.points = TRUE)</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-11-1.png" alt="" width="672" /></p>
+<p>In this plot we can interpret the results in terms of gender wage gap: at the same levels of education, the estimated gender wage gap is statistically significant among married respondents. Among unmarried respondents, the estimated gap is smaller and does not reach the 5% significance level.</p>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ul>
+<li>Long, Jacob (2026a). <code>interactions</code> package website. <a href="https://interactions.jacob-long.com/" class="uri">https://interactions.jacob-long.com/</a>.</li>
+<li>Long, Jacob (2026b). <code>jtools</code> package website. <a href="https://jtools.jacob-long.com/" class="uri">https://jtools.jacob-long.com/</a>.</li>
+<li>Long, Jacob (2026c). <em>Plotting interactions among categorical variables in regression models.</em> <a href="https://interactions.jacob-long.com/articles/categorical" class="uri">https://interactions.jacob-long.com/articles/categorical</a>.</li>
+</ul>
+</div>
+<div id="session-info" class="section level2">
+<h2>Session Info</h2>
+<pre><code>## R version 4.6.2 (2026-10-29)
+## Platform: x86_64-pc-linux-gnu
+## Running under: Ubuntu 24.04.5 LTS
+## 
+## Matrix products: default
+## BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+## LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0  LAPACK version 3.12.0
+## 
+## locale:
+##  [1] LC_CTYPE=es_ES.UTF-8       LC_NUMERIC=C              
+##  [3] LC_TIME=es_ES.UTF-8        LC_COLLATE=es_ES.UTF-8    
+##  [5] LC_MONETARY=es_ES.UTF-8    LC_MESSAGES=es_ES.UTF-8   
+##  [7] LC_PAPER=es_ES.UTF-8       LC_NAME=C                 
+##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+## [11] LC_MEASUREMENT=es_ES.UTF-8 LC_IDENTIFICATION=C       
+## 
+## time zone: Europe/Madrid
+## tzcode source: system (glibc)
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+##  [1] interactions_1.2.0 jtools_2.3.2       wooldridge_1.4-7   lubridate_1.9.5   
+##  [5] forcats_1.0.1      stringr_1.6.0      dplyr_1.2.1        purrr_1.2.2       
+##  [9] readr_2.2.0        tidyr_1.3.2        tibble_3.3.1       ggplot2_4.0.3     
+## [13] tidyverse_2.0.0   
+## 
+## loaded via a namespace (and not attached):
+##  [1] gtable_0.3.6        xfun_0.62           bslib_0.10.0       
+##  [4] lattice_0.23-1      tzdb_0.5.0          vctrs_0.7.3        
+##  [7] tools_4.6.2         generics_0.1.4      stats4_4.6.2       
+## [10] parallel_4.6.2      pkgconfig_2.0.3     Matrix_1.7-6       
+## [13] RColorBrewer_1.1-3  S7_0.2.2            assertthat_0.2.1   
+## [16] lifecycle_1.0.5     compiler_4.6.2      farver_2.1.2       
+## [19] codetools_0.2-20    htmltools_0.5.9     sass_0.4.10        
+## [22] yaml_2.3.12         crayon_1.5.3        pillar_1.11.1      
+## [25] furrr_0.4.0         jquerylib_0.1.4     broom.mixed_0.2.9.7
+## [28] cachem_1.1.0        nlme_3.1-172        parallelly_1.48.0  
+## [31] commonmark_2.0.0    tidyselect_1.2.1    digest_0.6.39      
+## [34] stringi_1.8.7       future_1.80.0       pander_0.6.6       
+## [37] bookdown_0.48       listenv_1.1.0       labeling_0.4.3     
+## [40] splines_4.6.2       fastmap_1.2.0       grid_4.6.2         
+## [43] cli_3.6.6           magrittr_2.0.5      huxtable_6.0.2     
+## [46] broom_1.0.13        withr_3.0.2         scales_1.4.0       
+## [49] backports_1.5.1     timechange_0.4.0    rmarkdown_2.31     
+## [52] globals_0.20.0      otel_0.2.0          blogdown_1.24      
+## [55] hms_1.1.4           evaluate_1.0.5      knitr_1.51         
+## [58] mgcv_1.9-5          rlang_1.2.0         Rcpp_1.1.1-1.1     
+## [61] glue_1.8.1          xml2_1.5.2          rstudioapi_0.18.0  
+## [64] jsonlite_2.0.0      R6_2.6.1</code></pre>
+</div>

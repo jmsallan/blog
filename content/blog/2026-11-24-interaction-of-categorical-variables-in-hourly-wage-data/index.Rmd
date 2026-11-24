@@ -1,0 +1,157 @@
+---
+title: Interaction of Categorical Variables in Hourly Wage Data
+author: Jose M Sallan
+date: '2026-11-24'
+slug: interaction-of-categorical-variables-in-hourly-wage-data
+categories:
+  - R
+  - statistics
+  - data analysis
+tags:
+  - linear regression
+  - exploratory data analysis
+meta_img: images/image.png
+description: Description for the page
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+In this post, I use a subset of variables of the `wage1` dataset from the `wooldridge` package to examine the interaction of categorical variables. More specifically, I will examine how hourly wages vary with gender, marital status and education. First, I will use the tools of the `tidyverse` for exploratory data analysis. Then, I examine these relationships using linear regression models and present the results with Jacob Long`s `jtools` and `interactions` packages.
+
+```{r, message=FALSE}
+library(tidyverse)
+library(wooldridge)
+library(jtools)
+library(interactions)
+```
+
+Let's start by defining our dataset. The variables I will retain from `wage1` are:
+
+- `wage`: average hourly wages.
+- `educ`: years of education.
+- `female`equals 1 if the respondent is female and 0 otherwise.
+- `married` equals 1 if the respondent is married and 0 otherwise.
+
+```{r}
+wages <- as_tibble(wage1) |>
+  mutate(gender = fct_recode(factor(female), "man" = "0", "woman" = "1"),
+         marital = fct_recode(factor(married), "unmarried" = "0", "married" = "1")) |>
+  select(wage, gender, marital, educ)
+```
+
+I recode `female` and `married` as factors named `gender` and `marital`, with descriptive labels for their levels.
+
+## Exploratory Data Analysis
+
+Whenever we perform an exploratory data analysis, it is a good idea to start examining the distribution of the dependent variable, in this case `wage`.
+
+```{r, message=FALSE, fig.align='center'}
+ggplot(wages, aes(wage)) +
+  geom_histogram(bins = 20) +
+  theme_minimal()
+```
+
+The histogram shows that this variable has a **right skewed** distribution: the number of people with high salaries is larger than expected if wages followed a normal distribution. This happens frequently when we examine salaries, and the usual way of tackling this is picking the logarithm of hourly wages `wage`. We can observe the results of this transformation without transforming the variable:
+
+```{r, message=FALSE, fig.align='center'}
+ggplot(wages, aes(wage)) +
+  geom_histogram(bins = 20) +
+  scale_x_log10() +
+  theme_minimal()
+```
+
+The distribution of the logarithmic transformation is more similar to a normal distribution.
+
+Let's start examining the effect of `educ` on `wage` with a **scatter plot**, maintaining the logarithmic scale. I have also added a linear trend line.
+
+```{r, message=FALSE, fig.align='center'}
+ggplot(wages, aes(educ, wage)) +
+  geom_point() +
+  scale_y_log10() +
+  geom_smooth(method = "lm") +
+  theme_minimal()
+```
+
+The relationship between years of education and log hourly wages appears roughly linear, with a few outliers at intermediate education levels.
+
+`gender` and `marital` are categorical variables, so we can use boxplots to compare the distribution of the log of `wage` across groups. One question worth examining is whether the association between marital status and hourly wages differs between men and women. To examine this, I will observe the relationship between `marital` and `wage` separatedly for each value of `gender`, using a faceted plot. I keep using `scale_y_log10()` to account for the log transformation.
+
+```{r, fig.align='center'}
+ggplot(wages, aes(marital, wage)) +
+  geom_boxplot() +
+  scale_y_log10() +
+  facet_grid( ~ gender) +
+  theme_minimal()
+```
+
+Median hourly wages are higher for men than for women in both marital-status groups. The gap is wider among married respondents.
+
+## Linear Models
+
+The exploratory analysis suggests that the gender wage gap may vary by marital status. I examine this possibility by including an interaction between `gender` and `marital`. I will adopt a hierarchical regression approach defining three models. The three models have the log of wage as dependent variable, so I will create the transformed `l_wage` variable, now using the natural logarithm.
+
+```{r}
+wages <- wages |>
+  mutate(l_wage = log(wage))
+```
+
+Let's define each of the models:
+
+- `mod01` with `educ` as independent variable.
+- `mod02` with `educ`, `marital` and `gender`.
+- `mod03` with `educ`, `marital`, `gender` and the interaction term `marital:gender`.
+
+```{r}
+mod01 <- lm(l_wage ~ educ, wages)
+mod02 <- lm(l_wage ~ educ + marital + gender, wages)
+mod03 <- lm(l_wage ~ marital*gender + educ, wages)
+```
+
+With this scheme, we accomplish two things:
+
+- Control for the `educ` variable.
+- Control for the categorical variables when introducing the interaction effect.
+
+We will observe a significant interaction if:
+
+- `mod03` is more significant than `mod02`.
+- the regression coefficient of the interaction term in `mod03` is significant.
+
+Let's examine the results of the three models with `jtools::export_summs()`.
+
+```{r}
+export_summs(mod01, mod02, mod03, 
+             model.names = c("Model 1", "Model 2", "Model 3"))
+```
+
+In the three models, `educ` has a positive and significant coefficient. This confirms the positive relationship found in the exploratory data analysis. The regression coefficient of the `marital` variable is significant in both models. The sign of the coefficient indicates that wages are higher for married individuals. The `gender` variable has a significant, negative coefficient in Model 2, accounting for the gender gap between men and women. This gap persists after controlling by education level. Finally, the significant coefficient of the interaction term in model 3 confirms that this gender gap is different for married and non-married individuals.
+
+```{r, fig.align='center'}
+cat_plot(mod03, pred = gender, modx = marital, plot.points = TRUE)
+```
+
+Here we are observing a similar pattern than with the boxplot, but with a different approach. While in the boxplots are presented the interquartilar ranges, the model plot presents log hourly wages and their 95% confidence intervals, with ' educ'  held at its sample mean. Among women, the estimated wage difference by marital status is small and statistically inconclusive.
+
+We can also generate the plot with the predictor and moderator swapped:
+
+```{r}
+cat_plot(mod03, pred = marital, modx = gender, plot.points = TRUE)
+```
+
+In this plot we can interpret the results in terms of gender wage gap: at the same levels of education, the estimated gender wage gap is statistically significant among married respondents. Among unmarried respondents, the estimated gap is smaller and does not reach the 5% significance level.
+
+## References
+
+- Long, Jacob (2026a). `interactions` package website. <https://interactions.jacob-long.com/>.
+- Long, Jacob (2026b). `jtools` package website. <https://jtools.jacob-long.com/>.
+- Long, Jacob (2026c). *Plotting interactions among categorical variables in regression models.* <https://interactions.jacob-long.com/articles/categorical>.
+
+## Session Info
+
+```{r, echo=FALSE}
+sessionInfo()
+```
+
+
