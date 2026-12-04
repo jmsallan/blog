@@ -2,25 +2,64 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://jmsallan.netlify.app/tags/academia/</loc>
-    <lastmod>2026-06-10T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://jmsallan.netlify.app/blog/</loc>
-    <lastmod>2026-06-10T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/categories/</loc>
-    <lastmod>2026-06-10T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://jmsallan.netlify.app/blog/countries-contributing-to-iclr-2025/</loc>
-    <lastmod>2026-06-10T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://jmsallan.netlify.app/tags/ia/</loc>
-    <lastmod>2026-06-10T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/</loc>
-    <lastmod>2026-06-10T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/blog/retractaci-n-de-giorcelli-2019/</loc>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/tags/retraction/</loc>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/categories/science/</loc>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/tags/</loc>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/categories/data-analysis/</loc>
+    <lastmod>2026-11-24T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/tags/exploratory-data-analysis/</loc>
+    <lastmod>2026-11-24T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/blog/interaction-of-categorical-variables-in-hourly-wage-data/</loc>
+    <lastmod>2026-11-24T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/tags/linear-regression/</loc>
+    <lastmod>2026-11-24T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/categories/r/</loc>
+    <lastmod>2026-11-24T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/categories/statistics/</loc>
+    <lastmod>2026-11-24T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/blog/cleaning-keywords-from-iclr-2026/</loc>
+    <lastmod>2026-07-22T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/tags/data-cleaning/</loc>
+    <lastmod>2026-07-22T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/tags/academia/</loc>
+    <lastmod>2026-07-10T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/tags/complex-networks/</loc>
+    <lastmod>2026-07-10T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/blog/country-collaboration-network-in-ai-research/</loc>
+    <lastmod>2026-07-10T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/tags/ia/</loc>
+    <lastmod>2026-07-10T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://jmsallan.netlify.app/blog/countries-contributing-to-iclr-2025/</loc>
     <lastmod>2026-06-10T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/categories/using-ai/</loc>
@@ -39,9 +78,6 @@
     <lastmod>2026-05-31T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/categories/optimization/</loc>
-    <lastmod>2026-05-31T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://jmsallan.netlify.app/categories/r/</loc>
     <lastmod>2026-05-31T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/blog/an-instance-of-a-capacitated-location-problem/</loc>
@@ -68,13 +104,7 @@
     <loc>https://jmsallan.netlify.app/tags/tidymodels/</loc>
     <lastmod>2026-02-16T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://jmsallan.netlify.app/categories/data-analysis/</loc>
-    <lastmod>2026-02-10T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://jmsallan.netlify.app/blog/error-and-bias-prediction-metrics-for-regression/</loc>
-    <lastmod>2026-02-10T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://jmsallan.netlify.app/tags/linear-regression/</loc>
     <lastmod>2026-02-10T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/tags/barcelona/</loc>
@@ -116,9 +146,6 @@
     <loc>https://jmsallan.netlify.app/blog/examining-the-longley-dataset/</loc>
     <lastmod>2025-11-10T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://jmsallan.netlify.app/categories/statistics/</loc>
-    <lastmod>2025-11-10T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://jmsallan.netlify.app/blog/aesthetics-evaluation-control-in-ggplot/</loc>
     <lastmod>2025-09-21T00:00:00+00:00</lastmod>
   </url><url>
@@ -132,9 +159,6 @@
     <lastmod>2025-07-31T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/tags/air-quality/</loc>
-    <lastmod>2025-07-27T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://jmsallan.netlify.app/tags/data-cleaning/</loc>
     <lastmod>2025-07-27T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/blog/reading-and-tidying-barcelona-air-quality-data/</loc>
@@ -160,9 +184,6 @@
   </url><url>
     <loc>https://jmsallan.netlify.app/blog/2025-06-15-impact-of-covid-lockdowns-on-barcelona-air-quality/</loc>
     <lastmod>2025-06-15T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://jmsallan.netlify.app/tags/complex-networks/</loc>
-    <lastmod>2025-05-31T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://jmsallan.netlify.app/blog/motifs-in-undirected-networks/</loc>
     <lastmod>2025-05-31T00:00:00+00:00</lastmod>
