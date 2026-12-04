@@ -16,7 +16,7 @@ En 2019, Michela Giorcelli publicó en la *American Economic Review* el artícul
 En diciembre de 2026, Davide Cantoni publicó, también en el *American Economic Review*, los resultados de reevaluar las fuentes históricas del artículo de Giorcelli (Cantoni, 2026). Cantoni encontró evidencia de que el programa de formación había sido considerablemente menor que lo reportado en Giorcelli (2019), y no pudo localizar los registros de empresas participantes que habrían permitido verificar la muestra.
 La revista invitó a Giorcelli a responder al comentario de Cantoni. En su respuesta, aportó once imágenes que respaldaban su descripción histórica del programa. Las imágenes fueron examinadas por Cantoni, que encontró indicios de falta de autenticidad en nueve de las imágenes. Estos indicios consistían en la aparición en los documentos de texto ajustado con justificación a ambos márgenes y espaciado variable, un rasgo imposible de conciliar con las máquinas de escribir habituales en los años cincuenta, cuando se elaboraron los documentos. La revista encargó un peritaje independiente para examinar las imágenes. Este concluyó que nueve contenían texto compuesto total o parcialmente con tipografías que no existían en los años cincuenta.
 
-![Evidencias en Cantoni (2026)](evidencia_cantoni.png){#fig-ventas fig-align="center" width="75%"}
+{{< figure src="evidencia_cantoni.png" alt="Evidencias en Cantoni (2026)" caption="Evidencias en Cantoni (2026)" width="90%" >}}
 
 Con las evidencias presentadas, el editor declaró que había perdido la confianza en los resultados del artículo y procedió a la retractación del artículo.
 
